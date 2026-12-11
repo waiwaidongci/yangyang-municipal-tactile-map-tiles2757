@@ -24,6 +24,19 @@ class OperatorScenario(unittest.TestCase):
         self.assertTrue(app.recent_actions())
         self.assertTrue(all(step.action in ACTIONS for step in steps))
 
+    def test_blind_review_scenario_replays(self):
+        from service.domain.workflow import READ_ACTIONS, REPLAY_ACTIONS
+        app = Application(self.path, configure, ACTIONS, REPLAY_ACTIONS, READ_ACTIONS)
+        steps = load_steps(FIXTURE_DIRECTORY / "blind_review.json")
+        results = play(app, steps)
+        self.assertEqual(results["passed"], len(steps))
+        read_steps = [entry for entry in results["steps"]
+                      if entry["action"] == "read-blind-review"]
+        self.assertEqual(len(read_steps), 1)
+        self.assertEqual(read_steps[0]["result"]["status"], "ready")
+        self.assertTrue(app.recent_actions())
+        self.assertNotIn("read-blind-review", {entry["action"] for entry in app.recent_actions(100)})
+
     def test_cli_returns_json_even_for_action_errors(self):
         first_step = load_steps(FIXTURE_DIRECTORY / "demo.json")[0]
         completed = subprocess.run(

@@ -1,0 +1,164 @@
+[
+  {
+    "action": "open-blind-review",
+    "data": {
+      "sheet_id": "blind-1",
+      "tiles": [
+        {
+          "id": "entry-amber",
+          "kind": "entry",
+          "lot": "red-clay",
+          "scale": 250,
+          "material": "resin",
+          "ports": {
+            "north": "wall",
+            "east": "ridge",
+            "south": "wall",
+            "west": "wall"
+          },
+          "wear": 2
+        },
+        {
+          "id": "entry-birch",
+          "kind": "entry",
+          "lot": "red-clay",
+          "scale": 250,
+          "material": "resin",
+          "ports": {
+            "north": "wall",
+            "east": "ridge",
+            "south": "wall",
+            "west": "wall"
+          },
+          "wear": 2
+        },
+        {
+          "id": "entry-cedar",
+          "kind": "entry",
+          "lot": "red-clay",
+          "scale": 250,
+          "material": "resin",
+          "ports": {
+            "north": "wall",
+            "east": "ridge",
+            "south": "wall",
+            "west": "wall"
+          },
+          "wear": 2
+        },
+        {
+          "id": "entry-dune",
+          "kind": "entry",
+          "lot": "red-clay",
+          "scale": 250,
+          "material": "resin",
+          "ports": {
+            "north": "wall",
+            "east": "ridge",
+            "south": "wall",
+            "west": "wall"
+          },
+          "wear": 2
+        }
+      ],
+      "appearances": {
+        "entry-amber": 2,
+        "entry-birch": 2,
+        "entry-cedar": 2,
+        "entry-dune": 2
+      },
+      "layouts": [
+        {
+          "layout": "bench",
+          "cells": [
+            {
+              "cell": "left",
+              "x": 1,
+              "y": 1,
+              "kind": "entry",
+              "fixed_ports": {
+                "west": "wall"
+              }
+            },
+            {
+              "cell": "right",
+              "x": 2,
+              "y": 1,
+              "kind": "entry",
+              "fixed_ports": {
+                "east": "wall"
+              }
+            }
+          ]
+        }
+      ],
+      "parties": [
+        {
+          "name": "teaching",
+          "pair": [
+            "entry-amber",
+            "entry-birch"
+          ],
+          "cap": 2
+        },
+        {
+          "name": "studio",
+          "pair": [
+            "entry-amber",
+            "entry-cedar"
+          ],
+          "cap": 2
+        }
+      ]
+    },
+    "expect": {
+      "status": "ready"
+    }
+  },
+  {
+    "action": "checkout-blind-review",
+    "data": {
+      "sheet_id": "blind-1",
+      "receipt": "loan-1",
+      "session": "S1",
+      "reader": "reader-a",
+      "at": 1796846400
+    },
+    "expect": {
+      "sheet_id": "blind-1",
+      "session": "S1"
+    }
+  },
+  {
+    "action": "score-blind-review",
+    "data": {
+      "receipt": "loan-1",
+      "score": 2,
+      "at": 1796846500
+    },
+    "expect": {
+      "score": 2,
+      "session": "S1"
+    }
+  },
+  {
+    "action": "read-blind-review",
+    "data": {
+      "sheet_id": "blind-1"
+    },
+    "expect": {
+      "status": "ready",
+      "sheet_id": "blind-1"
+    }
+  },
+  {
+    "action": "report-blind-review",
+    "data": {
+      "sheet_id": "blind-1"
+    },
+    "expect": {
+      "issued_sessions": 1,
+      "scored_sessions": 1
+    }
+  }
+]

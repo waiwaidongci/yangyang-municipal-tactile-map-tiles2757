@@ -18,3 +18,8 @@
 | 12 | `release-map-layout` | `status`、`revision` |
 | 13 | `inspect-release` | `current_validity` |
 | 14 | `diagnose-incidents` | `incident_count` |
+
+盲评排场另有一份可重放样例 `fixtures/blind_review.json`：`open-blind-review` 冻结
+四片各上两次桌的场次单并写入两家上限，`checkout-blind-review` 签发双片领用回执，
+`score-blind-review` 登记分差，`read-blind-review` 回读座次与许下的上限，
+`report-blind-review` 出结课分差。

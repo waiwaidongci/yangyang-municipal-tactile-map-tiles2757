@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from service.application import Application
-from service.domain.workflow import ACTIONS, REPLAY_ACTIONS, configure
+from service.domain.workflow import ACTIONS, READ_ACTIONS, REPLAY_ACTIONS, configure
 from service.errors import ServiceError
 
 RULE = 'scale_reconciliation'
@@ -17,7 +17,7 @@ class Workbench(unittest.TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.path = Path(directory.name) / "measurements.sqlite3"
-        self.app = Application(self.path, configure, ACTIONS, REPLAY_ACTIONS)
+        self.app = Application(self.path, configure, ACTIONS, REPLAY_ACTIONS, READ_ACTIONS)
         self.steps = json.loads((Path(__file__).resolve().parents[1] / "fixtures/demo.json").read_text())
         self.inventory = deepcopy(self.steps[0]["data"])
         self.initial = deepcopy(self.steps[2]["data"])
@@ -59,7 +59,7 @@ class WorkflowTests(Workbench):
         closed = self.run_step(8)
         self.run_step(10)
         signed = self.run_step(11)
-        restarted = Application(self.path, configure, ACTIONS, REPLAY_ACTIONS)
+        restarted = Application(self.path, configure, ACTIONS, REPLAY_ACTIONS, READ_ACTIONS)
         receipt = restarted.dispatch("inspect-release", {"receipt": signed["receipt"]})[0]
         history = restarted.dispatch("incident-history", {"stream": self.stream, "rule": RULE})[0]
         self.assertGreater(closed["closed"], 0)

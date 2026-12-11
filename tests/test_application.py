@@ -122,3 +122,17 @@ class TransactionContracts(unittest.TestCase):
             reader.commit()
             updated = reader.execute("SELECT count(*) FROM measurements").fetchone()[0]
         self.assertEqual([before, still, updated], [1, 1, 2])
+
+    def test_read_actions_take_no_lock_or_audit(self):
+        def peek(db, _):
+            return {"rows": db.execute("SELECT count(*) FROM measurements").fetchone()[0]}
+
+        app = Application(self.path, configure, {"record": record, "peek": peek},
+                          replay_actions={"record"}, read_actions={"peek"})
+        app.dispatch("record", {"label": "first"})
+        audit_before = app.recent_actions()
+        self.assertEqual(app.dispatch("peek", {})[0], {"rows": 1})
+        self.assertEqual(app.recent_actions(), audit_before)
+        with self.assertRaises(ServiceError) as rejected:
+            app.dispatch("peek", {}, "read-key")
+        self.assertEqual(rejected.exception.code, "invalid_request_id")

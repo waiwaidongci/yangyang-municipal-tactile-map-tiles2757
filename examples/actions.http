@@ -163,3 +163,70 @@ Content-Type: application/json
   "scale": 250,
   "material": "resin"
 }
+
+###
+
+# 盲评排场：四片各上两次桌，两家各点一对片并报平方分上限
+POST {{base}}/v1/actions/open-blind-review
+Content-Type: application/json
+
+{
+  "sheet_id": "blind-1",
+  "tiles": [
+    {"id": "entry-amber", "kind": "entry", "lot": "red-clay", "scale": 250,
+     "material": "resin", "wear": 2,
+     "ports": {"north": "wall", "east": "ridge", "south": "wall", "west": "wall"}},
+    {"id": "entry-birch", "kind": "entry", "lot": "red-clay", "scale": 250,
+     "material": "resin", "wear": 2,
+     "ports": {"north": "wall", "east": "ridge", "south": "wall", "west": "wall"}},
+    {"id": "entry-cedar", "kind": "entry", "lot": "red-clay", "scale": 250,
+     "material": "resin", "wear": 2,
+     "ports": {"north": "wall", "east": "ridge", "south": "wall", "west": "wall"}},
+    {"id": "entry-dune", "kind": "entry", "lot": "red-clay", "scale": 250,
+     "material": "resin", "wear": 2,
+     "ports": {"north": "wall", "east": "ridge", "south": "wall", "west": "wall"}}
+  ],
+  "appearances": {"entry-amber": 2, "entry-birch": 2, "entry-cedar": 2, "entry-dune": 2},
+  "layouts": [
+    {"layout": "bench", "cells": [
+      {"cell": "left", "x": 1, "y": 1, "kind": "entry", "fixed_ports": {"west": "wall"}},
+      {"cell": "right", "x": 2, "y": 1, "kind": "entry", "fixed_ports": {"east": "wall"}}
+    ]}
+  ],
+  "parties": [
+    {"name": "teaching", "pair": ["entry-amber", "entry-birch"], "cap": 2},
+    {"name": "studio", "pair": ["entry-amber", "entry-cedar"], "cap": 2}
+  ]
+}
+
+###
+
+# 领用回执：先摸后摸写清
+POST {{base}}/v1/actions/checkout-blind-review
+Content-Type: application/json
+
+{"sheet_id": "blind-1", "receipt": "loan-1", "session": "S1", "reader": "reader-a", "at": 1796846400}
+
+###
+
+# 登记分差（重试同分不重复计分）
+POST {{base}}/v1/actions/score-blind-review
+Content-Type: application/json
+
+{"receipt": "loan-1", "score": 2, "at": 1796846500}
+
+###
+
+# 回读座次与开单时许下的上限
+POST {{base}}/v1/actions/read-blind-review
+Content-Type: application/json
+
+{"sheet_id": "blind-1"}
+
+###
+
+# 结课分差、缺测与最小均方误差
+POST {{base}}/v1/actions/report-blind-review
+Content-Type: application/json
+
+{"sheet_id": "blind-1"}

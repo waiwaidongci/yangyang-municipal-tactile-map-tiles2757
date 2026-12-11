@@ -91,3 +91,26 @@ class ApiContracts(unittest.TestCase):
                                 {"Content-Type": "application/json"})
         self.assertEqual(response[0], 404)
         self.assertEqual(response[1]["error"]["code"], "not_found")
+
+    def test_read_action_rejects_idempotency_key_over_http(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+
+        def read(db, data):
+            return {"echo": data["x"]}
+
+        app = Application(Path(directory.name) / "read.sqlite", lambda db: None,
+                          {"peek": read}, read_actions={"peek"})
+        api = ApiServer(("127.0.0.1", 0), app)
+        self.addCleanup(api.server_close)
+        worker = Thread(target=api.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True)
+        worker.start()
+        self.addCleanup(worker.join, 2)
+        self.addCleanup(api.shutdown)
+        conn = HTTPConnection(*api.server_address, timeout=3)
+        self.addCleanup(conn.close)
+        conn.request("POST", "/v1/actions/peek", b'{"x":1}',
+                     {"Content-Type": "application/json", "Idempotency-Key": "k"})
+        response = conn.getresponse()
+        self.assertEqual(response.status, 400)
+        self.assertEqual(json.loads(response.read())["error"]["code"], "invalid_request_id")

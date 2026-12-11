@@ -9,6 +9,7 @@ python3 --version
 python3 -m unittest
 python3 -m service actions
 python3 -m service --db state/demo.sqlite3 demo
+python3 -m service --db state/blind.sqlite3 demo --scenario fixtures/blind_review.json
 python3 -m service --db state/demo.sqlite3 audit
 python3 -m service --db state/demo.sqlite3 snapshot state/demo-backup.sqlite3
 python3 -m service inspect-snapshot state/demo-backup.sqlite3
@@ -47,6 +48,7 @@ service/             业务服务包
     inventory.py       Compile source rows into immutable releases and activate them conditionally.
     observations.py    Ingest ordered, immutable snapshots of measurements made during one operation.
     tile_layout.py     Place scale-consistent tactile map tiles with complementary seams and traceable lots.
+    blind_review.py    Stage blind paired-comparison sessions with exact effective-resistance bounds.
     workflow.py        Connect measured operation evidence to incident reports and live decisions.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
 fixtures/            演示步骤及可复用业务示例输入
